@@ -20,7 +20,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Pool A (Numerical) | **A1** | Breast Cancer Diagnosis from Cell-Nucleus Measurements | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [<RollNo>_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/<RollNo>_A1_Report.pdf) |
 | Pool B (Mixed) | **B1** | Detecting Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [<RollNo>_B1_Report.pdf](B1_Fake_Job_Postings/report/<RollNo>_B1_Report.pdf) |
-| Pool C (Seq2Seq) | `TBD` | — | — | — |
+| Pool C (Seq2Seq) | **C3** | Seq2Seq English-French Translation | [C3_notebook.ipynb](C3_Seq2Seq_Task/C3_notebook.ipynb) | [70179652_C3_Report.pdf](C3_Seq2Seq_Task/report/70179652_C3_Report.pdf) |
 
 ## Repository Structure
 
@@ -54,6 +54,18 @@ AI101-ML-Assignment-<RollNo>/
         ├── <RollNo>_B1_Report.pdf
         └── source/
             └── B1_Report.tex
+└── C3_Seq2Seq_Task/
+    ├── C3_notebook.ipynb
+    ├── C3_executed_fixed.ipynb
+    ├── C3_RECORD.md
+    ├── C3_report.md
+    ├── data/
+    │   └── README.md
+    ├── figures/
+    └── report/
+        ├── 70179652_C3_Report.pdf
+        └── source/
+            └── C3_Report.tex
 ```
 
 ## How to Reproduce Locally
