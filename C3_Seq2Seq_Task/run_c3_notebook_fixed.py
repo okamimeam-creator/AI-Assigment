@@ -56,7 +56,7 @@ torch_lib = os.environ.get('TORCH_LIB_ADDED')
 if torch_lib:
     os.environ['PATH'] = torch_lib + os.pathsep + os.environ.get('PATH', '')
 # Add common Visual C++ 2022 runtime location if it exists.
-possible_runtime = r"C:\Program Files\Microsoft Visual C++\2022\Redist\x64"
+possible_runtime = r"C:\Users\okami\AppData\Local\vc_redist_2022_x64"
 if os.path.isdir(possible_runtime):
     os.environ['PATH'] = possible_runtime + os.pathsep + os.environ['PATH']
 
