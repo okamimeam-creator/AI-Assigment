@@ -19,7 +19,7 @@
 | Pool | Task ID | Task Title | Notebook | Report PDF |
 | :--- | :--- | :--- | :--- | :--- |
 | Pool A (Numerical) | **A1** | Breast Cancer Diagnosis from Cell-Nucleus Measurements | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [<RollNo>_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/<RollNo>_A1_Report.pdf) |
-| Pool B (Mixed) | `TBD` | — | — | — |
+| Pool B (Mixed) | **B1** | Detecting Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [<RollNo>_B1_Report.pdf](B1_Fake_Job_Postings/report/<RollNo>_B1_Report.pdf) |
 | Pool C (Seq2Seq) | `TBD` | — | — | — |
 
 ## Repository Structure
@@ -42,6 +42,18 @@ AI101-ML-Assignment-<RollNo>/
         ├── <RollNo>_A1_Report.pdf
         └── source/
             └── A1_Report.tex
+└── B1_Fake_Job_Postings/
+    ├── B1_notebook.ipynb
+    ├── data/
+    │   └── README.md
+    ├── figures/
+    │   ├── fig1_eda_b1.png
+    │   ├── fig2_pr_and_cm_b1.png
+    │   └── fig3_ablation_and_top_features_b1.png
+    └── report/
+        ├── <RollNo>_B1_Report.pdf
+        └── source/
+            └── B1_Report.tex
 ```
 
 ## How to Reproduce Locally
