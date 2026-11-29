@@ -8,9 +8,9 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Student Name** | `[Your Full Name]` |
-| **Roll Number** | `[Your Roll Number]` |
-| **Section** | `[Your Section]` |
+| **Student Name** | `Maryam Imran` |
+| **Roll Number** | `70179652` |
+| **Section** | `A` |
 | **GitHub Repository** | `https://github.com/okamimeam-creator/AI-Assigment` |
 | **Bonus (All 9 Tasks)** | `No` |
 
