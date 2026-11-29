@@ -13,3 +13,12 @@ All experiments, results and analysis in this report were produced and checked b
 I used an AI coding assistant (Google Antigravity / Gemini) for boilerplate `ColumnTransformer` preprocessing code, matplotlib plotting syntax, and LaTeX report formatting. The following parts were generated or substantially assisted by AI: `B1_Fake_Job_Postings/B1_notebook.ipynb` (pipeline helper functions and figure layout) and `B1_Fake_Job_Postings/report/source/B1_Report.tex` (LaTeX formatting and table structure). I verified this content by executing the entire notebook top-to-bottom on the 17,880-row EMSCAD dataset, checking all validation threshold selections, test-set PR-AUC/F1 metrics, ablation outputs, and concrete false-positive examples against the executed outputs and scikit-learn documentation.
 
 All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+
+---
+
+## Task A2 — Predicting Concrete Compressive Strength
+
+I used an AI coding assistant (Google Antigravity) for boilerplate `scikit-learn` pipeline code, matplotlib figure styling, and report layout formatting. The following parts were generated or substantially assisted by AI: `A2_Concrete_Strength/A2_notebook.ipynb` (pipeline structure and plotting) and `A2_Concrete_Strength/report/source/A2_Report.tex` (LaTeX formatting). I verified this content by executing every cell of `A2_notebook.ipynb` top-to-bottom on the 1,030-sample UCI Concrete dataset, checking all 5-fold CV scores, raw vs. engineered feature comparisons, residual plots, and error breakdowns against the executed outputs.
+
+All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
