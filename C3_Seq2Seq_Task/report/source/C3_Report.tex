@@ -1,0 +1,29 @@
+% LaTeX template for C3 Seq2Seq report
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\title{Task C3 – Seq2Seq English‑French Translation}
+\author{Maryam Imran \\ Roll No.: 70179652 \\ Section A}
+\begin{document}
+\twocolumn[\begin{center}
+{\large \textbf{Task C3 – Seq2Seq English‑French Translation}}\\[4pt]
+{\small Repository: \url{https://github.com/okamimeam-creator/AI-Assigment}}
+\end{center}\vspace{4pt}\hrule\vspace{6pt}]
+\section{Introduction}
+This report presents a minimal sequence‑to‑sequence model built with PyTorch on a tiny synthetic English‑French corpus. The goal is to demonstrate the end‑to‑end pipeline: data loading, tokenisation, model definition (GRU encoder‑decoder), training, and inference.
+\section{Methodology}
+We construct vocabularies, pad/truncate sequences to a fixed length, and train for a few epochs using teacher forcing. The loss is cross‑entropy ignoring padding tokens.
+\section{Results}
+Sample translations:
+\begin{itemize}
+\item Hello → \textit{Bonjour}
+\item Good night → \textit{Bonne nuit}
+\end{itemize}
+Given the tiny dataset, the model quickly overfits but illustrates the workflow.
+\section{Conclusion}
+The notebook can be extended with larger corpora, attention mechanisms, and BLEU evaluation.
+\end{document}
