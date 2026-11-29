@@ -1,0 +1,63 @@
+# AI-101 Machine Learning Assignment — Training ML Models on Three Data Modalities
+
+**Course:** Introduction to Artificial Intelligence (AI-101) — Fall 2026  
+**Department:** Department of Intelligent Systems, The University of Lahore  
+**Instructor:** Dr. Muhammad Awais  
+
+## Student Details
+
+| Field | Details |
+| :--- | :--- |
+| **Student Name** | `[Your Full Name]` |
+| **Roll Number** | `[Your Roll Number]` |
+| **Section** | `[Your Section]` |
+| **GitHub Repository** | `https://github.com/okamimeam-creator/AI-Assigment` |
+| **Bonus (All 9 Tasks)** | `No` |
+
+## Attempted Tasks
+
+| Pool | Task ID | Task Title | Notebook | Report PDF |
+| :--- | :--- | :--- | :--- | :--- |
+| Pool A (Numerical) | **A1** | Breast Cancer Diagnosis from Cell-Nucleus Measurements | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [<RollNo>_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/<RollNo>_A1_Report.pdf) |
+| Pool B (Mixed) | `TBD` | — | — | — |
+| Pool C (Seq2Seq) | `TBD` | — | — | — |
+
+## Repository Structure
+
+```text
+AI101-ML-Assignment-<RollNo>/
+├── README.md
+├── AI_DISCLOSURE.md
+├── requirements.txt
+├── .gitignore
+└── A1_Breast_Cancer_Diagnosis/
+    ├── A1_notebook.ipynb
+    ├── data/
+    │   └── README.md
+    ├── figures/
+    │   ├── fig1_eda_class_and_correlation.png
+    │   ├── fig2_roc_and_cm.png
+    │   └── fig3_threshold_and_importance.png
+    └── report/
+        ├── <RollNo>_A1_Report.pdf
+        └── source/
+            └── A1_Report.tex
+```
+
+## How to Reproduce Locally
+
+1. Clone the repository and create a Python 3.11+ virtual environment:
+   ```bash
+   git clone https://github.com/okamimeam-creator/AI-Assigment.git
+   cd AI-Assigment
+   python -m venv venv
+   # Windows: venv\Scripts\activate
+   # Linux/macOS: source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. Run the Task A1 notebook top-to-bottom:
+   ```bash
+   cd A1_Breast_Cancer_Diagnosis
+   jupyter nbconvert --to notebook --execute --inplace A1_notebook.ipynb
+   ```
+   No external dataset download is needed for Task A1 (`sklearn.datasets.load_breast_cancer()` is loaded automatically).

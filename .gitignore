@@ -1,0 +1,36 @@
+# Ignore raw datasets while keeping data/README.md tracked
+**/data/*
+!**/data/README.md
+
+# Large model checkpoints and serialized objects (> 50 MB)
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.safetensors
+*.bin
+
+# Virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# LaTeX build artifacts
+report/source/*.aux
+report/source/*.log
+report/source/*.out
+report/source/*.toc
+report/source/*.bbl
+report/source/*.blg
+report/source/*.fls
+report/source/*.fdb_latexmk
+report/source/*.synctex.gz
+
+# OS files
+.DS_Store
+Thumbs.db
