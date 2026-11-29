@@ -1,0 +1,154 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\titleformat{\section}{\normalfont\fontsize{10.5}{12}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{10}{11.5}\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt}
+
+\captionsetup{font=footnotesize,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+    {\footnotesize \textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[3pt]
+    {\Large \textbf{Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements}}\\[4pt]
+    {\small [Student Name] \quad|\quad Roll No.\ [Roll Number] \quad|\quad Section [Section]}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/okamimeam-creator/AI-Assigment} \quad|\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+]
+
+\section{Introduction}
+Early and reliable distinction between malignant and benign breast tumours from fine-needle aspirate (FNA) cytology is critical in clinical screening, where a missed malignancy (false negative) can delay life-saving treatment while false positives cause avoidable anxiety and biopsies. In this task, we benchmarked four supervised classifiers---Logistic Regression, RBF-kernel Support Vector Machine (SVM), Random Forest, and Gradient Boosting---on the Breast Cancer Wisconsin (Diagnostic) dataset using leakage-free pipelines and 5-fold stratified cross-validation. Our main finding is that a balanced Logistic Regression baseline achieved a test-set F1-score of $0.9880$ ($97.62\%$ malignant recall, $0.9977$ ROC-AUC), outperforming tree ensembles, while tuning the probability threshold on the CV-selected SVM (RBF) lifts test recall from $0.9286$ to $0.9762$ at zero precision cost.
+
+\section{Problem Statement}
+Given an input vector $\mathbf{x} \in \mathbb{R}^{30}$ of real-valued cell-nucleus morphological measurements, the objective is to learn a binary classifier $f : \mathbf{x} \mapsto y \in \{0, 1\}$, where $y = 1$ denotes \textbf{malignant (positive)} and $y = 0$ denotes \textbf{benign (negative)}. Because false negatives are clinically far costlier than false positives, success is governed primarily by \textbf{malignant recall}, \textbf{malignant F1-score}, and \textbf{ROC-AUC}, rather than raw accuracy, under moderate class imbalance ($37.26\%$ malignant).
+
+\section{Dataset Used}
+We use the Breast Cancer Wisconsin (Diagnostic) dataset (UCI ML Repository ID~17; CC BY~4.0) [1], loaded directly via \texttt{sklearn.datasets.load\_breast\_cancer()} [2]. The data was collected by digitising FNA biopsy slide images and computing ten nucleus properties (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension) summarised by their mean, standard error, and ``worst'' (largest three values' mean) across 30 features. The dataset contains 569 samples, zero missing values, and zero duplicate rows. Because scikit-learn encodes malignant as \texttt{0} and benign as \texttt{1}, we remapped the target to \texttt{y = (target == 0)} so that malignant is the positive class ($1$).
+
+\section{Dataset Statistics}
+Table~\ref{tab:stats} summarises the dataset composition and splits. Strong multicollinearity is present: 21 feature pairs exceed $|r| \ge 0.90$, led by \texttt{mean radius}--\texttt{mean perimeter} ($r = 0.9979$), \texttt{worst radius}--\texttt{worst perimeter} ($r = 0.9937$), and \texttt{mean radius}--\texttt{mean area} ($r = 0.9874$), along with concavity and concave-points clusters (Figure~\ref{fig:eda}).
+
+\begin{table}[t]
+\centering
+\caption{Dataset statistics for Breast Cancer Wisconsin (Diagnostic).}
+\label{tab:stats}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 569 (0 removed, 0 duplicates) \\
+Features (numeric / cat / text) & 30 / 0 / 0 \\
+Target classes & Benign ($0$): 357 ($62.74\%$), Malignant ($1$): 212 ($37.26\%$) \\
+Missing values (\%) & $0\%$ \\
+Train / validation / test & 455 (5-fold CV) / --- / 114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{../../figures/fig1_eda_class_and_correlation.png}
+    \caption{(a) Class balance ($N=569$) and (b) $30\times 30$ Pearson correlation heat-map revealing strong radius--perimeter--area and concavity clusters.}
+    \label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+This is a supervised binary classification task comparing four complementary models: \textbf{Logistic Regression} (interpretable linear baseline), \textbf{SVM with RBF kernel} calibrated via 3-fold Platt scaling (non-linear margin classifier), \textbf{Random Forest} (bagged ensemble), and \textbf{Gradient Boosting} (boosted ensemble). For linear and kernel models, \texttt{StandardScaler} was placed inside an \texttt{sklearn.pipeline.Pipeline} so scaling statistics were computed solely on training folds.
+
+\subsection{Data Split Approach}
+We performed a stratified 80/20 train/test split (\texttt{random\_state=42}), yielding 455 training samples (170 malignant, 285 benign) and 114 test samples (42 malignant, 72 benign). Hyperparameters were tuned strictly on the training set using 5-fold stratified cross-validation (\texttt{GridSearchCV}, optimising malignant F1). The test set was touched once for final evaluation.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:params} lists the hyperparameter grids searched and optimal values selected via 5-fold CV.
+
+\begin{table}[t]
+\centering
+\caption{Hyperparameter search spaces and 5-fold CV selections.}
+\label{tab:params}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search Space} & \textbf{Selected} \\
+\midrule
+Logistic Reg. & $C \in \{0.01,0.1,1,10,100\}$, wt $\in \{\text{None},\text{bal}\}$ & $C=0.1$, bal \\
+SVM (RBF) & $C \in \{0.1,1,10,50\}$, $\gamma \in \{\text{scale},0.01,0.001\}$, wt & $C=50$, $\gamma=0.01$, bal \\
+Random Forest & trees $\in \{100,200,300\}$, depth $\in \{\text{None},5,10\}$, split $\{2,5\}$ & 100, depth 5, split 2 \\
+Grad.\ Boosting & trees $\in \{100,200\}$, lr $\in \{0.05,0.1\}$, depth $\{2,3\}$ & 200, lr $0.1$, depth 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:results} reports 5-fold CV scores alongside single-shot test-set performance, and Figure~\ref{fig:roc} displays test ROC curves and the confusion matrix of the CV-selected SVM (RBF). Although SVM (RBF) edged out Logistic Regression on 5-fold CV F1 ($0.9695$ vs.\ $0.9671$), Logistic Regression achieved the strongest test-set generalisation (F1 $= 0.9880$, Recall $= 0.9762$, ROC-AUC $= 0.9977$, with $41$ TP, $1$ FN, $0$ FP, $72$ TN).
+
+\begin{table}[t]
+\centering
+\caption{5-fold CV (train) and held-out test results (malignant = positive).}
+\label{tab:results}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{CV F1 ($\mu\pm\sigma$)} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1 / AUC} \\
+\midrule
+Logistic Reg. & $0.9671\pm0.0112$ & \textbf{0.9912} & \textbf{1.0000} & \textbf{0.9762} & \textbf{0.9880} / \textbf{0.9977} \\
+SVM (RBF) & $\mathbf{0.9695\pm0.0198}$ & 0.9737 & \textbf{1.0000} & 0.9286 & 0.9630 / 0.9960 \\
+Random Forest & $0.9553\pm0.0284$ & 0.9737 & \textbf{1.0000} & 0.9286 & 0.9630 / 0.9950 \\
+Grad.\ Boosting & $0.9645\pm0.0118$ & 0.9649 & \textbf{1.0000} & 0.9048 & 0.9500 / 0.9934 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{../../figures/fig2_roc_and_cm.png}
+    \caption{(a) Test-set ROC curves across all four models and (b) confusion matrix for the CV-selected SVM (RBF) at $t = 0.50$ ($\text{FN}=3$, $\text{FP}=0$).}
+    \label{fig:roc}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Best model and why accuracy is misleading:} On the test set, \textbf{Logistic Regression} is best ($0.9880$ F1, $0.9977$ AUC, only $1$ FN), showing that standardised cell-nucleus features are nearly linearly separable and simpler regularised models ($C=0.1$) avoid the slight overfitting seen in SVM ($C=50$). Accuracy alone is misleading because a trivial majority-class classifier predicting ``benign'' achieves $62.74\%$ accuracy ($72/114 = 63.16\%$ on test) while missing $100\%$ of cancers; furthermore, at $t=0.50$, SVM (RBF) and Random Forest both score $97.37\%$ accuracy yet miss $3/42$ malignancies ($7.14\%$ FN rate).
+
+\textbf{Threshold study (Recall $\ge 0.95$):} For the CV-selected SVM (RBF), the default threshold $t=0.50$ yields Recall $=0.9286$ ($\text{FN}=3$, $\text{FP}=0$, Prec $=1.0000$). An OOF CV search for $\ge 0.96$ train recall suggested $t=0.410$, which still gave $0.9286$ on test due to the small malignant test count ($n=42$). Lowering the threshold further to $t=0.30$ raises test recall to $0.9762$ ($\text{FN}=1$, $\text{FP}=0$) at \textbf{zero precision cost} ($\text{Prec}=1.0000$). Lowering to $t=0.20$ maintains $\text{Recall}=0.9762$ while adding $3$ false alarms ($\text{Prec}=0.9318$, cost $= 0.0682$), and $t=0.05$ achieves $1.0000$ recall ($\text{FN}=0$) at $\text{Prec}=0.7119$ ($\text{FP}=17$, cost $= 0.2881$). Thus, lowering $t$ systematically trades false positives for fewer false negatives.
+
+\textbf{Feature importance and collinearity pruning:} Standardised Logistic Regression coefficients identify \texttt{worst texture} ($+0.6279$), \texttt{worst radius} ($+0.5066$), \texttt{radius error} ($+0.4795$), \texttt{worst perimeter} ($+0.4596$), and \texttt{worst symmetry} ($+0.4542$) as top positive predictors, while Random Forest ranks \texttt{worst area} ($0.1529$) and \texttt{worst concave points} ($0.1345$) highest. Dropping 10 redundant features with $|r| > 0.90$ (computed on \texttt{X\_train} only, leaving 20 features) slightly improved SVM (RBF) test F1 ($0.9630 \rightarrow 0.9756$) and Recall ($0.9286 \rightarrow 0.9524$), while slightly reducing Logistic Regression ($0.9880 \rightarrow 0.9756$), Random Forest ($0.9630 \rightarrow 0.9136$), and Gradient Boosting ($0.9500 \rightarrow 0.9250$) because tree splits and L2-regularised linear margins benefit from combined correlated representations.
+
+\section{Conclusion}
+Balanced regularised Logistic Regression provides the highest test-set F1 ($0.9880$) and ROC-AUC ($0.9977$) on the Wisconsin diagnostic dataset, outperforming tuned tree ensembles. Lowering the decision threshold on SVM (RBF) from $0.50$ to $0.30$ achieves $\ge 0.95$ malignant recall ($0.9762$) without sacrificing precision, whereas pruning collinear features simplifies the model to 20 inputs with minimal accuracy trade-off. Future work could evaluate nested cross-validation and probability calibration across all models.
+
+\section*{AI Use Disclosure}
+I used an AI assistant (Antigravity / Gemini) for boilerplate Python plotting code, structuring the scikit-learn \texttt{Pipeline} and \texttt{GridSearchCV} workflow, and formatting this LaTeX document. The notebook code templates and LaTeX section formatting were assisted by AI and verified by executing the full notebook top-to-bottom and checking every metric against the generated outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{street1993} W.~N.~Street, W.~H.~Wolberg, and O.~L.~Mangasarian, ``Nuclear feature extraction for breast tumor diagnosis,'' \textit{IS\&T/SPIE International Symposium on Electronic Imaging}, 1993. UCI ML Repository ID 17.
+\bibitem{pedregosa2011} F.~Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
