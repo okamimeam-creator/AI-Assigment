@@ -20,6 +20,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Pool A (Numerical) | **A1** | Breast Cancer Diagnosis from Cell-Nucleus Measurements | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [<RollNo>_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/<RollNo>_A1_Report.pdf) |
 | Pool A (Numerical, Bonus) | **A2** | Predicting Concrete Compressive Strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70179652_A2_Report.pdf](A2_Concrete_Strength/report/70179652_A2_Report.pdf) |
+| Pool A (Numerical, Bonus) | **A3** | Dry Bean Variety Recognition from Shape Features | [A3_notebook.ipynb](A3_Dry_Bean_Varieties/A3_notebook.ipynb) | [70179652_A3_Report.pdf](A3_Dry_Bean_Varieties/report/70179652_A3_Report.pdf) |
 | Pool B (Mixed) | **B1** | Detecting Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [<RollNo>_B1_Report.pdf](B1_Fake_Job_Postings/report/<RollNo>_B1_Report.pdf) |
 | Pool C (Seq2Seq) | **C3** | Seq2Seq English-French Translation | [C3_notebook.ipynb](C3_Seq2Seq_Task/C3_notebook.ipynb) | [70179652_C3_Report.pdf](C3_Seq2Seq_Task/report/70179652_C3_Report.pdf) |
 
@@ -55,6 +56,18 @@ AI101-ML-Assignment-<RollNo>/
         ├── 70179652_A2_Report.pdf
         └── source/
             └── A2_Report.tex
+└── A3_Dry_Bean_Varieties/
+    ├── A3_notebook.ipynb
+    ├── A3_RECORD.md
+    ├── data/
+    │   └── README.md
+    ├── figures/
+    │   ├── fig1_eda_a3.png
+    │   └── fig2_cm_and_pca_a3.png
+    └── report/
+        ├── 70179652_A3_Report.pdf
+        └── source/
+            └── A3_Report.tex
 └── B1_Fake_Job_Postings/
     ├── B1_notebook.ipynb
     ├── data/
