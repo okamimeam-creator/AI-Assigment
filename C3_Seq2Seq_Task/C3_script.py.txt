@@ -1,0 +1,146 @@
+import pandas as pd, torch, torch.nn as nn, torch.optim as optim, random, math, os
+from torch.utils.data import Dataset, DataLoader
+
+# Load data
+csv_path = os.path.join('data', 'train_pairs.csv')
+df = pd.read_csv(csv_path)
+src_sentences = df['src'].tolist()
+tgt_sentences = df['tgt'].tolist()
+
+# Simple whitespace tokenization
+def tokenize(sentence):
+    return sentence.lower().split()
+
+src_tokens = [tokenize(s) for s in src_sentences]
+tgt_tokens = [tokenize(s) for s in tgt_sentences]
+
+# Build vocabularies
+src_vocab = {'<pad>':0, '<sos>':1, '<eos>':2}
+tgt_vocab = {'<pad>':0, '<sos>':1, '<eos>':2}
+for toks in src_tokens:
+    for t in toks:
+        if t not in src_vocab:
+            src_vocab[t] = len(src_vocab)
+for toks in tgt_tokens:
+    for t in toks:
+        if t not in tgt_vocab:
+            tgt_vocab[t] = len(tgt_vocab)
+
+src_idx2word = {i:w for w,i in src_vocab.items()}
+tgt_idx2word = {i:w for w,i in tgt_vocab.items()}
+
+# Dataset class
+class Seq2SeqDataset(Dataset):
+    def __init__(self, src, tgt, src_vocab, tgt_vocab, max_len=10):
+        self.src = src
+        self.tgt = tgt
+        self.src_vocab = src_vocab
+        self.tgt_vocab = tgt_vocab
+        self.max_len = max_len
+    def __len__(self):
+        return len(self.src)
+    def __getitem__(self, idx):
+        src_seq = [self.src_vocab['<sos>']] + [self.src_vocab.get(tok,0) for tok in self.src[idx]] + [self.src_vocab['<eos>']]
+        tgt_seq = [self.tgt_vocab['<sos>']] + [self.tgt_vocab.get(tok,0) for tok in self.tgt[idx]] + [self.tgt_vocab['<eos>']]
+        src_seq = src_seq[:self.max_len] + [self.src_vocab['<pad>']]*(self.max_len - len(src_seq))
+        tgt_seq = tgt_seq[:self.max_len] + [self.tgt_vocab['<pad>']]*(self.max_len - len(tgt_seq))
+        return torch.tensor(src_seq), torch.tensor(tgt_seq)
+
+dataset = Seq2SeqDataset(src_tokens, tgt_tokens, src_vocab, tgt_vocab)
+dataloader = DataLoader(dataset, batch_size=2, shuffle=True)
+
+# Model definition (Encoder‑Decoder with GRU)
+embed_size = 32
+hidden_size = 64
+class Encoder(nn.Module):
+    def __init__(self, vocab_size, embed_size, hidden_size):
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, embed_size)
+        self.gru = nn.GRU(embed_size, hidden_size, batch_first=True)
+    def forward(self, x):
+        embed = self.embedding(x)
+        _, hidden = self.gru(embed)
+        return hidden
+
+class Decoder(nn.Module):
+    def __init__(self, vocab_size, embed_size, hidden_size):
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, embed_size)
+        self.gru = nn.GRU(embed_size, hidden_size, batch_first=True)
+        self.fc = nn.Linear(hidden_size, vocab_size)
+    def forward(self, x, hidden):
+        embed = self.embedding(x)
+        out, hidden = self.gru(embed, hidden)
+        out = self.fc(out.squeeze(1))
+        return out, hidden
+
+class Seq2Seq(nn.Module):
+    def __init__(self, enc, dec, device):
+        super().__init__()
+        self.encoder = enc
+        self.decoder = dec
+        self.device = device
+    def forward(self, src, tgt, teacher_forcing_ratio=0.5):
+        batch_size, tgt_len = tgt.shape
+        vocab_size = self.decoder.fc.out_features
+        outputs = torch.zeros(tgt_len, batch_size, vocab_size).to(self.device)
+        hidden = self.encoder(src)
+        input_tok = tgt[:,0].unsqueeze(1)  # <sos>
+        for t in range(1, tgt_len):
+            output, hidden = self.decoder(input_tok, hidden)
+            outputs[t] = output
+            teacher_force = random.random() < teacher_forcing_ratio
+            top1 = output.argmax(1)
+            input_tok = tgt[:,t].unsqueeze(1) if teacher_force else top1.unsqueeze(1)
+        return outputs
+
+device = torch.device('cpu')
+enc = Encoder(len(src_vocab), embed_size, hidden_size).to(device)
+dec = Decoder(len(tgt_vocab), embed_size, hidden_size).to(device)
+model = Seq2Seq(enc, dec, device).to(device)
+
+criterion = nn.CrossEntropyLoss(ignore_index=0)
+optimizer = optim.Adam(model.parameters(), lr=0.01)
+
+# Training loop (very few epochs)
+num_epochs = 5
+model.train()
+for epoch in range(1, num_epochs+1):
+    epoch_loss = 0
+    for src_batch, tgt_batch in dataloader:
+        src_batch, tgt_batch = src_batch.to(device), tgt_batch.to(device)
+        optimizer.zero_grad()
+        output = model(src_batch, tgt_batch)
+        # reshape for loss: (seq_len*batch, vocab) vs target (seq_len*batch)
+        output_dim = output.shape[-1]
+        output = output[1:].view(-1, output_dim)
+        tgt = tgt_batch[:,1:].reshape(-1)
+        loss = criterion(output, tgt)
+        loss.backward()
+        optimizer.step()
+        epoch_loss += loss.item()
+    print(f'Epoch {epoch}, Loss: {epoch_loss/len(dataloader):.4f}')
+
+# Simple inference function
+def translate(sentence):
+    model.eval()
+    tokens = tokenize(sentence)
+    src_seq = [src_vocab['<sos>']] + [src_vocab.get(t,0) for t in tokens] + [src_vocab['<eos>']]
+    src_seq = torch.tensor(src_seq).unsqueeze(0).to(device)
+    with torch.no_grad():
+        hidden = model.encoder(src_seq)
+        input_tok = torch.tensor([tgt_vocab['<sos>']]).unsqueeze(0).to(device)
+        generated = []
+        for _ in range(10):
+            output, hidden = model.decoder(input_tok, hidden)
+            top1 = output.argmax(1)
+            if top1.item() == tgt_vocab['<eos>']:
+                break
+            generated.append(tgt_idx2word[top1.item()])
+            input_tok = top1.unsqueeze(1)
+    return ' '.join(generated)
+
+# Demo translations
+for s in src_sentences:
+    print(f'EN: {s} -> FR: {translate(s)}')
+
