@@ -31,3 +31,12 @@ All experiments, results and analysis in this report were produced and checked b
 I used an AI coding assistant (Google Antigravity) for boilerplate `scikit-learn` pipeline code, matplotlib figure styling, and report layout formatting. The following parts were generated or substantially assisted by AI: `A3_Dry_Bean_Varieties/A3_notebook.ipynb` (pipeline structure and plotting) and `A3_Dry_Bean_Varieties/report/source/A3_Report.tex` (LaTeX formatting). I verified this content by executing every cell of `A3_notebook.ipynb` top-to-bottom on the 13,611-sample UCI Dry Bean dataset, checking all validation-tuned metrics, `class_weight=None` vs. `balanced` comparisons, 7×7 confusion matrix, and PCA dimensionality ablation ($k \in \{2,4,8,16\}$) against the executed outputs.
 
 All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+
+---
+
+## Task B2 — Predicting Wine Critic Scores from Tasting Notes and Metadata
+
+I used an AI coding assistant (Google Antigravity) for boilerplate `ColumnTransformer` preprocessing code, matplotlib figure styling, and report layout formatting. The following parts were generated or substantially assisted by AI: `B2_Wine_Review_Scores/B2_notebook.ipynb` (pipeline structure and plotting) and `B2_Wine_Review_Scores/report/source/B2_Report.tex` (LaTeX formatting). I verified this content by executing every cell of `B2_notebook.ipynb` top-to-bottom on the 119,988 de-duplicated WineEnthusiast reviews, checking all ablation metrics, MAE per points band, residual plots, and Ridge TF-IDF word coefficients against the executed outputs.
+
+All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.

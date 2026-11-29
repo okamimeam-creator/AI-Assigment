@@ -1,0 +1,112 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+\twocolumn[\begin{center}
+{\large \textbf{Task B2 --- Predicting Wine Critic Scores from Tasting Notes and Metadata}}\\[4pt]
+{\small Maryam Imran \quad|\quad Roll No.: 70179652 \quad|\quad Section: A}\\
+{\small Repository: \url{https://github.com/okamimeam-creator/AI-Assigment}}
+\end{center}\vspace{4pt}\hrule\vspace{6pt}]
+
+\section{Introduction}
+Wine critic scores quantify perceived quality from both structured attributes (price, origin, grape variety) and unstructured sensory descriptions. Using 119,988 unique WineEnthusiast reviews, we compare metadata-only, text-only, and combined regression models. Combining TF-IDF tasting notes with structured metadata via Ridge regression ($\alpha=1.0$) achieves the best test performance ($\text{MAE}=1.1471$, $\text{RMSE}=1.4643$, $R^2=0.7758$), outperforming metadata-only ($R^2=0.4393$) and text-only ($R^2=0.7161$) ablations.
+
+\section{Problem Statement}
+Given numeric $\log(\text{price})$, categorical metadata (\texttt{country}, \texttt{province}, \texttt{variety}, \texttt{winery}, \texttt{taster\_name}), and free-text \texttt{description}, the task is supervised regression to predict critic \texttt{points} $\in [80, 100]$. Performance is evaluated by MAE, RMSE, and $R^2$. A critical constraint is removing exact duplicate reviews before splitting to prevent train--test leakage.
+
+\section{Dataset Used}
+We use the Wine Reviews dataset (\texttt{winemag-data-130k-v2.csv}, 129,971 raw rows)~\cite{wine}. Removing exact duplicates on (\texttt{description}, \texttt{title}) eliminates 9,983 rows (7.68\%), leaving 119,988 unique reviews. Key missingness occurs in \texttt{taster\_name} (24,917) and \texttt{price} (8,395).
+
+\section{Dataset Statistics}
+Critic \texttt{points} span 80--100 ($\text{mean}=88.44$, $\text{std}=3.09$). Median \texttt{price} is \$25.00 (max \$3,300.00), and $\log(\text{price})$ correlates strongly with \texttt{points} ($r=0.6177$), as does description word count ($r=0.5218$). Fig.~\ref{fig:eda} summarises score/price distributions, top-10 countries, and length-vs.-score trends.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/fig1_eda_b2.png}
+\caption{EDA: points distribution, $\log(\text{price})$, top-10 countries, and word count vs.\ points.}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We evaluate a Mean Baseline (\texttt{DummyRegressor}), Ridge Regression, \texttt{SGDRegressor}, and \texttt{HistGradientBoostingRegressor} (on SVD-compressed TF-IDF + metadata), plus a mandatory ablation across metadata-only, text-only, and combined features.
+
+\subsection{Data Split Approach}
+After de-duplication, we apply an 80/10/10 split (`random_state=42`): 95,990 train, 11,999 validation, and 11,999 test reviews. All transformers sit inside a `ColumnTransformer` fitted on training data only: `log(price)` uses median imputation + missingness indicator + `StandardScaler`; categoricals use `OneHotEncoder(max_categories=40)`; text uses `TfidfVectorizer(max_features=20000, ngram_range=(1,2), sublinear_tf=True)`.
+
+\subsection{Parameter Settings}
+Validation RMSE tuned Ridge $\alpha \in \{1.0, 3.0, 10.0\}$ (best $\alpha=1.0$, Val $\text{RMSE}=1.4781$). `SGDRegressor` used $\alpha=10^{-5}$; `HistGradientBoosting` used `TruncatedSVD(30)`, `max_iter=100`, `max_depth=8`, `lr=0.1`.
+
+\section{Results and Analysis}
+Table~\ref{tab:res} reports test metrics across models and ablations; Table~\ref{tab:bands} reports MAE per points band. Fig.~\ref{fig:res} shows residuals and band-wise MAE; Fig.~\ref{fig:words} shows the ablation comparison and top Ridge word coefficients.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Test-Set Metrics and Ablation ($N=11{,}999$).}
+\label{tab:res}
+\begin{tabular}{llccc}
+\toprule
+Mode & Model & MAE & RMSE & $R^2$ \\
+\midrule
+Baseline & Mean Baseline & 2.5290 & 3.0923 & 0.0000 \\
+Metadata & Ridge ($\alpha=1.0$) & 1.8305 & 2.3156 & 0.4393 \\
+Metadata & SGDRegressor & 2.0575 & 2.7268 & 0.2224 \\
+Text & Ridge ($\alpha=1.0$) & 1.3009 & 1.6475 & 0.7161 \\
+\textbf{Combined} & \textbf{Ridge ($\alpha=1.0$)} & \textbf{1.1471} & \textbf{1.4643} & \textbf{0.7758} \\
+Combined & SGDRegressor & 1.6840 & 2.2611 & 0.4653 \\
+Combined & HistGradientBoosting & 1.4794 & 1.8879 & 0.6273 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Test MAE per Points Band (Ridge Combined).}
+\label{tab:bands}
+\begin{tabular}{lccc}
+\toprule
+Band & Count & Mean MAE & Std \\
+\midrule
+80--84 & 1,216 & 1.5061 & 1.1387 \\
+85--89 & 6,248 & 1.0178 & 0.7836 \\
+90--94 & 4,299 & 1.1946 & 0.9190 \\
+95--100 & 236 & 1.8564 & 1.4687 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/fig2_residuals_and_bands_b2.png}
+\caption{Residuals vs.\ predicted and MAE by points band (Ridge Combined).}
+\label{fig:res}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/fig3_ablation_and_words_b2.png}
+\caption{Ridge modality ablation and top positive/negative TF-IDF coefficients.}
+\label{fig:words}
+\end{figure}
+
+\textbf{Text beyond price/origin:} Adding tasting notes boosts $R^2$ from $0.4393$ (metadata) to $0.7758$ (combined) and cuts MAE from $1.83$ to $1.15$ points. \textbf{Word coefficients:} Positive drivers include \textit{gorgeous} ($+8.63$), \textit{superb} ($+8.06$), \textit{delicious} ($+7.36$), and \textit{complex} ($+7.09$); negative drivers include \textit{lacks} ($-5.95$), \textit{weird} ($-5.62$), \textit{odd} ($-5.17$), and \textit{sour} ($-5.14$). \textbf{Extremes \& regression to the mean:} Bands 80--84 ($\text{MAE}=1.51$) and 95--100 ($\text{MAE}=1.86$) suffer higher error than 85--89 ($1.02$) because L2-regularised MSE predictions shrink toward the mean ($88.44$). \textbf{De-duplication:} Without removing the 9,983 duplicates, identical reviews leak across splits and artificially inflate test $R^2$.
+
+\section{Conclusion}
+Combining TF-IDF tasting notes with $\log(\text{price})$ and origin metadata via Ridge regression ($\alpha=1.0$) predicts critic scores within $1.15$ MAE ($R^2=0.7758$).
+
+\section*{AI Use Disclosure}
+I used an AI coding assistant (Google Antigravity) for boilerplate `ColumnTransformer` code, plotting, and report formatting. All results were verified by executing `B2_notebook.ipynb` top-to-bottom.
+
+\begin{thebibliography}{9}
+\bibitem{wine} Zackthoutt / WineEnthusiast, ``Wine Reviews Dataset (\texttt{winemag-data-130k-v2.csv}),'' Kaggle / TidyTuesday, 2017.
+\end{thebibliography}
+
+\end{document}
