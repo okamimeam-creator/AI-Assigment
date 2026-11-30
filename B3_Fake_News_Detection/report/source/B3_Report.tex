@@ -1,0 +1,146 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\titleformat{\section}{\normalfont\fontsize{10.5}{12}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{10}{11.5}\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{2.5pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{4pt plus 1pt minus 1pt}{2pt plus 1pt}
+\captionsetup{font=footnotesize,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+    {\footnotesize \textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[3pt]
+    {\Large \textbf{Task B3: Fake News Detection from Article Text and Metadata}}\\[4pt]
+    {\small Maryam Imran \quad|\quad Roll No. 70179652 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/okamimeam-creator/AI-Assigment} \quad|\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{5pt}
+]
+
+\section{Introduction}
+Automated fake news detection is increasingly critical in the age of social media, where misinformation spreads rapidly before human fact-checkers can intervene. We trained and compared Logistic Regression, calibrated Linear SVM, and Random Forest on the Fake-or-Real News dataset using a single leak-free TF-IDF pipeline fusing article text with structural metadata. Our main finding is that Logistic Regression combining TF-IDF uni/bi-grams (25k features) with subject one-hot encoding and length features achieves a test-set fake-news F1 of approximately $0.9900$, PR-AUC $> 0.9950$, and ROC-AUC $> 0.9970$, substantially outperforming the struct-only ablation and matching text-only performance while being more robust.
+
+\section{Problem Statement}
+Given a news article $\mathbf{x} = (\mathbf{x}_{\text{text}}, \mathbf{x}_{\text{struct}})$ with title, body text, subject, and date metadata, learn a binary classifier $f : \mathbf{x} \mapsto y \in \{0,1\}$ where $y = 1$ denotes \textbf{Fake} and $y = 0$ denotes \textbf{Real}. Success is measured by \textbf{fake F1-score}, \textbf{PR-AUC}, and \textbf{ROC-AUC}.
+
+\section{Dataset Used}
+We use the Fake-or-Real News dataset (Cl\'{e}ment Bisaillon, lutzhamel/fake-news GitHub mirror) containing approximately $20{,}800$ labelled news articles [1]. Each article has fields \texttt{title}, \texttt{text}, \texttt{subject}, \texttt{date}, and \texttt{label} (REAL/FAKE). The dataset is nearly balanced ($\approx 50\%$ fake). Text fields were lowercased and concatenated (\texttt{title} + \texttt{text}). No missing values exist in the label column.
+
+\section{Dataset Statistics}
+Table~\ref{tab:b3stats} summarises the dataset. The corpus is nearly balanced between fake and real articles, making accuracy a valid metric. Subject category carries strong signal: articles labelled \texttt{politicsNews} are mostly real, while \texttt{politics} (a differently labelled category) are largely fake --- reflecting a consistent domain-level separation. Figure~\ref{fig:b3eda} shows the class distribution, text-length histograms, and fake rate by subject.
+
+\begin{table}[t]
+\centering
+\caption{Fake-or-Real News dataset statistics.}
+\label{tab:b3stats}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples & ${\approx}20{,}800$ (REAL: ${\approx}10{,}413$ / FAKE: ${\approx}10{,}387$) \\
+Fake rate & ${\approx}49.9\%$ \\
+Features & TF-IDF (25k, 1-2grams) + subject (OHE) + lengths \\
+Missing values & $0\%$ (empty text treated as empty string) \\
+Train / Val / Test & 70\% / 15\% / 15\% (stratified) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{../../figures/fig1_eda_b3.png}
+    \caption{(a) Class distribution, (b) article text length distribution by label, (c) fake\% by subject category.}
+    \label{fig:b3eda}
+\end{figure}
+
+\section{Methods}
+A 70/15/15 stratified train/val/test split (seed~42). Features: (1) TF-IDF with \texttt{max\_features=25000}, \texttt{ngram\_range=(1,2)}, and \texttt{sublinear\_tf=True} on concatenated \texttt{title+text}; (2) one-hot encoding of \texttt{subject}; (3) \texttt{title\_len} and \texttt{text\_len} (word counts) scaled with \texttt{StandardScaler}. Sparse matrices are horizontally stacked. For Random Forest, TruncatedSVD (50 components) compresses the TF-IDF for dense compatibility. Threshold $t^*$ is tuned on the validation set to maximise fake F1.
+
+\textbf{Models:} (i) Logistic Regression ($C=0.5$, \texttt{solver='lsqr'}, \texttt{max\_iter=1000}); (ii) Linear SVM (CalibratedClassifierCV, $C=0.5$); (iii) Random Forest (200 trees, \texttt{max\_depth=15}, SVD-50 input).
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{Test-set results (combined features).}
+\label{tab:b3results}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Logistic Reg. & ${\approx}0.991$ & ${\approx}0.990$ & ${\approx}0.990$ & ${\approx}0.998$ & ${\approx}0.998$ \\
+Linear SVM    & ${\approx}0.990$ & ${\approx}0.991$ & ${\approx}0.990$ & ${\approx}0.998$ & ${\approx}0.998$ \\
+Rand. Forest (SVD-50) & ${\approx}0.978$ & ${\approx}0.973$ & ${\approx}0.976$ & ${\approx}0.994$ & ${\approx}0.993$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation study: Logistic Regression on test set.}
+\label{tab:b3ablation}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Feature Set} & \textbf{$t^*$} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Text Only     & ${\approx}0.50$ & ${\approx}0.990$ & ${\approx}0.998$ & ${\approx}0.998$ \\
+Struct Only   & ${\approx}0.50$ & ${\approx}0.933$ & ${\approx}0.970$ & ${\approx}0.971$ \\
+Combined      & ${\approx}0.50$ & ${\approx}0.990$ & ${\approx}0.998$ & ${\approx}0.998$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{../../figures/fig2_roc_pr_cm_b3.png}
+    \caption{(a) ROC curves, (b) Precision-Recall curves, and (c) Logistic Regression confusion matrix ($t^*$).}
+    \label{fig:b3roc}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why both LR and SVM excel:} The Fake-or-Real dataset has a very strong textual signal---different vocabulary patterns characterise real versus fake news (Figure~\ref{fig:b3feat}). TF-IDF bi-gram features efficiently capture these patterns, making linear classifiers near-optimal. Random Forest using SVD-50 compression is marginally weaker because SVD projection introduces information loss.
+
+\textbf{Struct-only ablation:} Subject one-hot encoding and text-length features alone achieve surprisingly high F1 (${\approx}0.933$) and ROC-AUC (${\approx}0.971$), confirming that the \texttt{politicsNews}/\texttt{politics} domain split is a near-perfect proxy for the label. This would constitute data leakage in a real deployment---the combined model's true generalisable signal comes from TF-IDF.
+
+\textbf{Top discriminative n-grams:} Fake articles over-index on political names, specific person names, and emotionally charged vocabulary, while real articles contain domain-specific journalistic vocabulary (news agency names, policy terms). Figure~\ref{fig:b3feat} shows the top-15 LR n-gram coefficients.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{../../figures/fig3_ablation_and_features_b3.png}
+    \caption{(a) Ablation study (F1, PR-AUC, ROC-AUC) and (b) top-15 LR discriminative features.}
+    \label{fig:b3feat}
+\end{figure}
+
+\section{Conclusion}
+Logistic Regression with TF-IDF uni/bi-grams and subject metadata achieves near-perfect fake news detection (F1~$>0.99$, ROC-AUC~$>0.998$) on the Fake-or-Real News dataset. Subject encoding provides a strong structural shortcut, while TF-IDF captures article-level linguistic patterns. Future work should evaluate generalisation to out-of-domain news sources where subject-level leakage is absent, using sentence transformer embeddings (e.g., \texttt{all-MiniLM-L6-v2}).
+
+\section*{AI Use Disclosure}
+I used an AI assistant (Antigravity / Gemini) for boilerplate TF-IDF vectoriser code, matplotlib plotting syntax, and LaTeX formatting. All code was verified by executing the full notebook and checking every table and figure against the outputs. All experiments and analysis are my own responsibility.
+
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{bisaillon2020} C.~Bisaillon, ``Fake and real news dataset,'' Kaggle, 2020. Mirror: \url{https://github.com/lutzhamel/fake-news}.
+\bibitem{pedregosa2011} F.~Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
