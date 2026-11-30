@@ -102,6 +102,23 @@ AI101-ML-Assignment-70179652/
     â”œâ”€â”€ data/
     â”œâ”€â”€ figures/
     â”œâ”€â”€ report/
+    â””â”€â”€ C1_New_Task/
+    │  ├─ C1_notebook.ipynb
+    │  ├─ README.md
+    │  ├─ create_c1_report.py
+    │  ├─ data/
+    │  │   ├─ data.csv
+    │  │   └─ README.md
+    │  ├─ figures/
+    │  │   ├─ fig1_scatter.png
+    │  │   └─ README.md
+    │  ├─ model/
+    │  │   └─ C1_model.pkl
+    │  └─ report/
+    │      ├─ C1_report.pdf
+    │      ├─ C1_report.tex
+    │      └─ README.md
+    â””â”€â”€ C3_Seq2Seq_Task/
 â””â”€â”€ C3_Seq2Seq_Task/
     â”œâ”€â”€ C3_notebook.ipynb
     â”œâ”€â”€ C3_executed_fixed.ipynb
