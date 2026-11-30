@@ -224,3 +224,125 @@ The trained model and evaluation results for C2 can be found in the PDF report:
 
    No external dataset download is needed for Task A1 (`sklearn.datasets.load_breast_cancer()` is loaded automatically).
 
+
+
+## Updated Repository Structure
+
+```text
+AI101-ML-Assignment-70179652/
+├─ README.md
+├─ AI_DISCLOSURE.md
+├─ requirements.txt
+├─ .gitignore
+├─ A1_Breast_Cancer_Diagnosis/
+│   ├─ A1_notebook.ipynb
+│   ├─ data/
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_eda_class_and_correlation.png
+│   │   ├─ fig2_roc_and_cm.png
+│   │   └─ fig3_threshold_and_importance.png
+│   └─ report/
+│       ├─ <RollNo>_A1_Report.pdf
+│       └─ source/
+│           └─ A1_Report.tex
+├─ A2_Concrete_Strength/
+│   ├─ A2_notebook.ipynb
+│   ├─ data/
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_eda_a2.png
+│   │   ├─ fig2_pred_and_residuals_a2.png
+│   │   └─ fig3_ablation_and_importance_a2.png
+│   └─ report/
+│       ├─ 70179652_A2_Report.pdf
+│       └─ source/
+│           └─ A2_Report.tex
+├─ A3_Dry_Bean_Varieties/
+│   ├─ A3_notebook.ipynb
+│   ├─ A3_RECORD.md
+│   ├─ data/
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_eda_a3.png
+│   │   └─ fig2_cm_and_pca_a3.png
+│   └─ report/
+│       ├─ 70179652_A3_Report.pdf
+│       └─ source/
+│           └─ A3_Report.tex
+├─ B1_Fake_Job_Postings/
+│   ├─ B1_notebook.ipynb
+│   ├─ data/
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_eda_b1.png
+│   │   ├─ fig2_pr_and_cm_b1.png
+│   │   └─ fig3_ablation_and_top_features_b1.png
+│   └─ report/
+│       ├─ <RollNo>_B1_Report.pdf
+│       └─ source/
+│           └─ B1_Report.tex
+├─ B2_Wine_Review_Scores/
+│   ├─ B2_notebook.ipynb
+│   ├─ B2_RECORD.md
+│   ├─ data/
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_eda_b2.png
+│   │   ├─ fig2_residuals_and_bands_b2.png
+│   │   └─ fig3_ablation_and_words_b2.png
+│   └─ report/
+│       ├─ 70179652_B2_Report.pdf
+│       └─ source/
+│           └─ B2_Report.tex
+├─ B3_Fake_News_Detection/
+│   ├─ B3_notebook.ipynb
+│   ├─ B3_RECORD.md
+│   ├─ data/
+│   ├─ figures/
+│   └─ report/
+├─ C1/
+│   ├─ C1_notebook.ipynb
+│   ├─ README.md
+│   ├─ create_c1_report.py
+│   ├─ data/
+│   │   ├─ data.csv
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_scatter.png
+│   │   └─ README.md
+│   ├─ model/
+│   │   └─ C1_model.pkl
+│   └─ report/
+│       ├─ C1_report.pdf
+│       ├─ C1_report.tex
+│       └─ README.md
+├─ C2/
+│   ├─ C2_notebook.ipynb
+│   ├─ README.md
+│   ├─ train_c2.py
+│   ├─ data/
+│   │   ├─ data.csv
+│   │   └─ README.md
+│   ├─ figures/
+│   │   ├─ fig1_scatter.png
+│   │   └─ README.md
+│   ├─ model/
+│   │   └─ C2_model.pkl
+│   └─ report/
+│       ├─ C2_report.pdf
+│       ├─ C2_report.tex
+│       └─ README.md
+└─ C3_Seq2Seq_Task/
+    ├─ C3_notebook.ipynb
+    ├─ C3_executed_fixed.ipynb
+    ├─ C3_RECORD.md
+    ├─ C3_report.md
+    ├─ data/
+    │   └─ README.md
+    ├─ figures/
+    └─ report/
+        ├─ 70179652_C3_Report.pdf
+        └─ source/
+            └─ C3_Report.tex
+```
