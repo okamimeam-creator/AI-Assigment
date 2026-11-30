@@ -1,6 +1,8 @@
 # Ignore raw datasets while keeping data/README.md tracked
 **/data/*
 !**/data/README.md
+# Unignore C1 dataset CSV
+!C1_New_Task/data/data.csv
 
 # Large model checkpoints and serialized objects (> 50 MB)
 *.pt
@@ -11,6 +13,8 @@
 *.joblib
 *.safetensors
 *.bin
+# Unignore C1 model pickle
+!C1_New_Task/model/C1_model.pkl
 
 # Virtual environments & caches
 venv/
