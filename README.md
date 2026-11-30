@@ -31,17 +31,6 @@
 ## Repository Structure
 
 ```
-
-## C2 Report
-
-The trained model and evaluation results for C2 can be found in the PDF report:
-
-[C2_report.pdf](C2/report/C2_report.pdf)
-
-### Figure
-
-![C2 figure](C2/figures/fig1_scatter.png)
-text
 AI101-ML-Assignment-70179652/
 â”œâ”€â”€ README.md
 â”œâ”€â”€ AI_DISCLOSURE.md
