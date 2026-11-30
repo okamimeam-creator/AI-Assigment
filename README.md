@@ -1,4 +1,4 @@
-﻿# AI-101 Machine Learning Assignment â€” Training ML Models on Three Data Modalities
+# AI-101 Machine Learning Assignment â€” Training ML Models on Three Data Modalities
 
 **Course:** Introduction to Artificial Intelligence (AI-101) â€” Fall 2026  
 **Department:** Department of Intelligent Systems, The University of Lahore  
@@ -23,6 +23,7 @@
 | Pool A (Numerical, Bonus) | **A3** | Dry Bean Variety Recognition from Shape Features | [A3_notebook.ipynb](A3_Dry_Bean_Varieties/A3_notebook.ipynb) | [70179652_A3_Report.pdf](A3_Dry_Bean_Varieties/report/70179652_A3_Report.pdf) |
 | Pool B (Mixed) | **B1** | Detecting Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [70179652_B1_Report.pdf](B1_Fake_Job_Postings/report/70179652_B1_Report.pdf) |
 | Pool B (Mixed, Bonus) | **B2** | Predicting Wine Critic Scores from Tasting Notes and Metadata | [B2_notebook.ipynb](B2_Wine_Review_Scores/B2_notebook.ipynb) | [70179652_B2_Report.pdf](B2_Wine_Review_Scores/report/70179652_B2_Report.pdf) |
+| Pool B (Mixed, Bonus) | **B3** | Fake News Detection | [B3_notebook.ipynb](B3_Fake_News_Detection/B3_notebook.ipynb) | [70179652_B3_Report.pdf](B3_Fake_News_Detection/report/70179652_B3_Report.pdf) |
 | Pool C (Seq2Seq) | **C3** | Seq2Seq English-French Translation | [C3_notebook.ipynb](C3_Seq2Seq_Task/C3_notebook.ipynb) | [70179652_C3_Report.pdf](C3_Seq2Seq_Task/report/70179652_C3_Report.pdf) |
 
 ## Repository Structure
@@ -94,6 +95,12 @@ AI101-ML-Assignment-70179652/
         â”œâ”€â”€ 70179652_B2_Report.pdf
         â””â”€â”€ source/
             â””â”€â”€ B2_Report.tex
+â””â”€â”€ B3_Fake_News_Detection/
+    â”œâ”€â”€ B3_notebook.ipynb
+    â”œâ”€â”€ B3_RECORD.md
+    â”œâ”€â”€ data/
+    â”œâ”€â”€ figures/
+    â”œâ”€â”€ report/
 â””â”€â”€ C3_Seq2Seq_Task/
     â”œâ”€â”€ C3_notebook.ipynb
     â”œâ”€â”€ C3_executed_fixed.ipynb
